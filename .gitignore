@@ -1,0 +1,17 @@
+# 本地运行时（内置 python 77MB，不随仓库分发）
+python/
+
+# 调试/日志/临时产物
+crash_capture.txt
+.DS_Store
+__pycache__/
+*.pyc
+
+# 旧版构建备份
+*.bak*
+*.so.v*bak
+addon/build/
+toolkit/build/*_loader*.so
+
+# 固件（版权归 Sony，不入库；用 probe_camera.py 自行抓取）
+toolkit/firmware/a7r4/lib/

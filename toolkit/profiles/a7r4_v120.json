@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "profile": "a7r4_v120",
+  "model": "ILCE-7RM4",
+  "model_match": "ILCE-7RM4",
+  "firmware": "1.20",
+  "firmware_code": "Update_ILCE7RM4V120.exe",
+  "verified": true,
+  "notes": "A7R4 (ILCE-7RM4) v1.20 profile. All offsets were derived statically from the official Sony firmware Update_ILCE7RM4V120.exe (downloaded from di.update.sony.net, unpacked with a Packman extractor + fwtool.py; nflasha15_unpacked/lib + nflasha7_unpacked/lib) and cross-checked field-by-field against the A7R3 v3.10 libInfraFsys.so (extracted the same way, exports match docs/FIRMWARE_OFFSETS_V310.md exactly). verified=true means \"statically verified against the firmware binaries\"; it has NOT been tested on a physical ILCE-7RM4 yet (no camera in this environment) - run tools/probe_camera.py first to confirm maps suffixes on the device.",
+  "offset_basis": {
+    "host": "rx_map_base",
+    "modules": "load_base"
+  },
+  "host": {
+    "im_process": "im.elf",
+    "tmp_bt": "/tmp_bt",
+    "wake_lock": "/sys/power/wake_lock",
+    "required_libs": [],
+    "libc": {
+      "map_suffix": "/libc-2.11.2.so",
+      "svc_off": "0x00024F78"
+    },
+    "libdl": {
+      "map_suffix": "/libdl-2.11.2.so",
+      "dlopen_off": "0x00000BC9",
+      "dlerror_off": "0x00000E05"
+    },
+    "pthread_map_suffix": null,
+    "pthread_create_off": null
+  },
+  "sd_loader": {
+    "sd_dir": "A7R4_SD",
+    "manifest": "manifest.txt",
+    "payload": "addon.so",
+    "max_payload": 786432,
+    "fsys": {
+      "map_suffix": "/libInfraFsys.so",
+      "get_drv_from_path": "0x0001712D",
+      "get_dev_mutex_id": "0x0001704D",
+      "unlock_device": "0x000268C9",
+      "set_context": "0x00026A15",
+      "pf_drive_letter_off": "0x0000000A",
+      "ctx_ptr_off": "0x00000250",
+      "find_cache_off": "0x00000254",
+      "fstype_off": "0x00000DE8",
+      "dev_mutex_off": "0x00000E1C",
+      "get_mount_drives": "0x00018771",
+      "prfile_fsfirst": "0x00021949",
+      "prfile_fsnext": "0x00021B3D",
+      "pf2_fopen": "0x0002EA95",
+      "pf2_fread": "0x0002EB41",
+      "pf2_fclose": "0x0002E909",
+      "tntfs_fopen_got": "0x0006DF58",
+      "tntfs_fread_got": "0x0006E184",
+      "tntfs_fclose_got": "0x0006E0A8"
+    }
+  },
+  "reference": {
+    "libc_svc_va": "0x00024F78",
+    "libdl_dlopen_va": "0x00000BC9",
+    "libdl_dlerror_va": "0x00000E05",
+    "libObj_got_osal_rcv_msg_tmo": "0x013A15EC",
+    "libObj_got_osal_snd_msg": "0x013A17C4",
+    "libObj_got_osal_free_msg": "0x013A14C8",
+    "libObj_got_ioctl": "0x013A17FC",
+    "libObj_got_TextSprite_setString_str": "0x0139F228",
+    "libObj_got_TextSprite_setString_res": "0x0139F744",
+    "libObj_got_Backup_read": "0x013A0DD0",
+    "libObj_got_Backup_write": "0x0139F120",
+    "libObj_exp_TextSprite_setString_str": "0x006337B8",
+    "libObj_exp_TextSprite_setString_res": "0x00633620",
+    "viewUnified2_exp_CmnSettingNodeUtil_initSettingNodeData": "0x004F5294",
+    "viewUnified2_exp_PAS_MenuListTab_openLevel2Popup": "0x006D84BC",
+    "viewUnified2_exp_PAS_MenuListTab_getHighlightItemPos": "0x006D6702"
+  },
+  "fixtures": {
+    "source": "Update_ILCE7RM4V120.exe (358542344 bytes, official Sony, v1.20)",
+    "lib_sha256": {
+      "libInfraFsys.so": "004831b8b3bdbbfdf6f36eddf78c111d1f15cc32580065efc65d3abbe6b186ff",
+      "libc-2.11.2.so": "7d81a028bb4ad5dc60a89d5d77bc0bd218da98b1d6c0aba3b4d89dde450a15b5",
+      "libdl-2.11.2.so": "d1e049c0353184a2d1e8699d28b3844168bfa463ae4a46d2769cb94300cb943d",
+      "libObj.so": "5b3a17ca22a959e369f65884690b115584b69921859278303b700aee22919999",
+      "viewUnified2.so": "62a1c21941e54c40e6840a5866d05df1b534f54b9af4e8eb416505b09a7c2e9e"
+    }
+  }
+}
