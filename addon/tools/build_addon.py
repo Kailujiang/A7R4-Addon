@@ -7,8 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
-import os as _os
-FW = Path(_os.environ.get("A7R4_FW_LIB", "/home/user/.doubao/agent_mode/workspace/a7r4_fw/out/a7r4_fw/firmware.tar_unpacked/0700_part_image/dev/nflasha7_unpacked/lib"))
+FW = Path("/home/user/.doubao/agent_mode/workspace/a7r4_fw/out/a7r4_fw/firmware.tar_unpacked/0700_part_image/dev/nflasha7_unpacked/lib")
 COMMON_SRCS = [
     SRC / "core" / "a7r3_sys.c",
     SRC / "core" / "a7r3_input.c",

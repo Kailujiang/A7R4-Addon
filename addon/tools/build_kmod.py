@@ -8,8 +8,7 @@ KMOD = ROOT / "kmod"
 OUT = ROOT / "build"
 OBJ = OUT / "kmod_obj"
 KO = OUT / "a7r4_fl4.ko"
-import os as _os
-FW = Path(_os.environ.get("A7R4_FW_LIB", "/home/user/.doubao/agent_mode/workspace/a7r4_fw/out/a7r4_fw/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin"))
+FW = Path("/home/user/.doubao/agent_mode/workspace/a7r4_fw/out/a7r4_fw/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin")
 AVCAM_BASE = 0x635c6000
 EXPECTED_VERMAGIC = "vermagic=3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7 "
 ALLOWED_RELOCS = {"R_ARM_ABS32", "R_ARM_CALL", "R_ARM_JUMP24", "R_ARM_V4BX"}

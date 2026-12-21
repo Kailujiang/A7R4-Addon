@@ -170,6 +170,9 @@ static int is_display_switch_event(unsigned code)
            code == 0x70a6u || code == 0x70a7u || code == 0x70a8u || code == 0x70d1u;
 }
 
+/* v15: 焦点包围的 WPH 模型调用交给输入主线程执行（弱符号，stage1 无此模块时跳过） */
+extern void a7r4_fbr_main_tick(void) __attribute__((weak));
+
 static int nm_osal_rcv_hook(unsigned qid, void **msg_out, int timeout)
 {
     unsigned q = qid & 0x00ffffffu;
@@ -232,6 +235,8 @@ static int nm_osal_rcv_hook(unsigned qid, void **msg_out, int timeout)
             a7r3_log_hex("A7R4_TP_DBG_W3=", (unsigned long)w[3]);
         }
         if (q == QID_INPUT_MAIN) {
+            if (a7r4_fbr_main_tick)
+                a7r4_fbr_main_tick();
             g_last_input_qid = qid;
             /* FB_PROBE v3: 0xa7 全字段记录 + 输入队列上首次出现的新 w0(用于抓实体快门) */
             if (w[0] == 0xA7u) {

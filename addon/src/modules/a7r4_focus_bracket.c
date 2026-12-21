@@ -42,11 +42,17 @@ enum {
     ST_S1_DOWN,    /* S1 pressed */
     ST_S2_DOWN,    /* S2 pressed */
     ST_RELEASE,    /* released, waiting for exposure/write */
+    ST_WPH_WAIT,   /* v15: 等主线程（输入钩子）执行 WPH 模型调用 */
     ST_FOCUS_SETTLE
 };
 static int st = ST_IDLE;
 static unsigned st_t0;
 static int held_s1, held_s2;
+
+/* v15: worker 线程与相机主线程（输入事件线程）之间的 WPH 调用交接 */
+static volatile int g_wph_req;   /* worker -> main: 请求执行 */
+static volatile int g_wph_done;  /* main -> worker: 执行完成 */
+static volatile int g_wph_a0, g_wph_a1, g_wph_rc;
 
 static void fbr_ev(unsigned key, unsigned press, unsigned ex)
 {
@@ -91,6 +97,23 @@ static int fbr_wph_call(int arg0, int arg1)
     pl_add(pl, 0x161UL, p2);
     req_exec(0xb, 0x19UL, pl);
     return 0;
+}
+
+/* v15: 由相机输入主线程（a7r3_input.c 的 osal_rcv 钩子里，收到 QID_INPUT_MAIN 消息时）
+ * 代跑 WPH 模型调用，避免在 addon 后台线程里直接调相机模型接口引发偶发重启。 */
+void a7r4_fbr_main_tick(void)
+{
+    int a0, a1, rc;
+    if (!g_wph_req)
+        return;
+    a0 = g_wph_a0;
+    a1 = g_wph_a1;
+    g_wph_req = 0;
+    a7r3_dsb();
+    rc = fbr_wph_call(a0, a1);
+    g_wph_rc = rc;
+    a7r3_dsb();
+    g_wph_done = 1;
 }
 
 int a7r4_fbr_get_count(void)
@@ -180,6 +203,8 @@ void a7r4_fbr_start(void)
         return;
     g_fbr_done = 0;
     g_fbr_running = 1;
+    g_wph_req = 0;
+    g_wph_done = 0;
     held_s1 = held_s2 = 0;
     st = ST_ARM;
     st_t0 = a7r3_now_ms();
@@ -197,6 +222,7 @@ void a7r4_fbr_stop(void)
         return;
     if (held_s2) { fbr_ev(FBR_KEY_S2, 0u, 0u); held_s2 = 0; }
     if (held_s1) { fbr_ev(FBR_KEY_S1, 0u, 0u); held_s1 = 0; }
+    g_wph_req = 0;
     st = ST_IDLE;
     g_fbr_running = 0;
     a7r3_log_hex("A7R4_FBR_STOP=", (unsigned long)g_fbr_done);
@@ -261,16 +287,43 @@ void a7r4_fbr_tick(void)
                  * 量值先按 步进次数(1/3/7) 传正值。 */
                 int s = fbr_abs_step(a7r4_fbr_get_step());
                 int far = (a7r4_fbr_get_dir() != A7R4_FBR_DIR_FAR_NEAR);
-                int rc = fbr_wph_call(s, far ? 1 : 0);
-                a7r3_log_hex("A7R4_FBR_WPH_CALL=",
-                             ((unsigned long)(rc & 0xff) << 24) |
-                             ((unsigned long)far << 16) |
-                             ((unsigned long)s & 0xffffu));
+                g_wph_a0 = s;
+                g_wph_a1 = far ? 1 : 0;
+                g_wph_rc = -99;
+                g_wph_done = 0;
+                a7r3_dsb();
+                g_wph_req = 1;
                 st_t0 = now;
-                st = ST_FOCUS_SETTLE;
+                st = ST_WPH_WAIT;
             }
         }
         break;
+    case ST_WPH_WAIT: {
+        unsigned waited = (unsigned)(now - st_t0);
+        if (g_wph_done) {
+            a7r3_log_hex("A7R4_FBR_WPH_CALL=",
+                         ((unsigned long)(g_wph_rc & 0xff) << 24) |
+                         ((unsigned long)g_wph_a1 << 16) |
+                         ((unsigned long)g_wph_a0 & 0xffffu));
+            st_t0 = now;
+            st = ST_FOCUS_SETTLE;
+        } else if (waited >= 1200u) {
+            /* 输入钩子没机会跑（例如长时间无输入消息）：退回后台线程直接调，功能不中断 */
+            int rc;
+            if (g_wph_req) {
+                g_wph_req = 0;
+                a7r3_dsb();
+                rc = fbr_wph_call(g_wph_a0, g_wph_a1);
+                a7r3_log_hex("A7R4_FBR_WPH_FALLBACK=",
+                             ((unsigned long)(rc & 0xff) << 24) |
+                             ((unsigned long)g_wph_a1 << 16) |
+                             ((unsigned long)g_wph_a0 & 0xffffu));
+            }
+            st_t0 = now;
+            st = ST_FOCUS_SETTLE;
+        }
+        break;
+    }
     case ST_FOCUS_SETTLE:
         if ((unsigned)(now - st_t0) >= FBR_SETTLE_MS) {
             st = ST_S1_DOWN;
