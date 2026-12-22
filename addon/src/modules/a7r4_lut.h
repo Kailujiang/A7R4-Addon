@@ -13,6 +13,9 @@
 
 int  a7r4_lut_install(void);
 void a7r4_lut_remove(void);
+/* v17 菜单开关：on=加载 fl4.ko 内核模块并启用 LUT 引擎；off=关闭 LUT 效果（内核模块不卸载） */
+void a7r4_lut_set_enabled(int on);
+int  a7r4_lut_get_enabled(void);
 void a7r4_lut_reset(void);
 
 int  a7r4_lut_is_ready(void);

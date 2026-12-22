@@ -437,10 +437,7 @@ static void *a7r4_worker(void *arg)
             a7r3_log_str("A7R4_DIAG_NO_LUT=1\n");
 #else
             if (a7r4_lut_enable) {
-                krc = a7r4_kmod_ensure_fl4();
-                a7r3_log_hex("A7R4_KMOD_RC=", (unsigned long)krc);
-                lrc = a7r4_lut_install();
-                a7r3_log_hex("A7R4_LUT_RC=", (unsigned long)lrc);
+                a7r4_lut_set_enabled(1);
                 a7r3_log_hex("A7R4_LUT_READY=",
                              ((unsigned long)(a7r4_lut_is_ready() ? 1 : 0) << 16) |
                              ((unsigned long)a7r4_lut_count() & 0xffffUL));

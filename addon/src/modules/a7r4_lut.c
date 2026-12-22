@@ -1,4 +1,5 @@
 #include "a7r4_lut.h"
+#include "a7r4_kmod.h"
 #include "a7r3_sys.h"
 #include "../../kmod/a7r4_fl4_abi.h"
 #include "../../kmod/a7r4_fl4_data.h"
@@ -80,6 +81,7 @@ struct decoded_look_raw {
 };
 
 static int g_lut_installed;
+static int g_lut_switch_on;   /* v17: 菜单开关「LUT 内核模块」是否打开（默认关） */
 static int g_kmod_ready;
 static int g_kmod_abi; /* 0=none, 1=legacy v1, 2=ping-pong v2 */
 static uint32_t g_kmod_caps;
@@ -1498,6 +1500,33 @@ void a7r4_lut_reset(void)
                        ? A7R4_LUT_MODE_RELATIVE
                        : A7R4_LUT_MODE_CLASSIC;
     push_live_apply();
+}
+
+int a7r4_lut_get_enabled(void)
+{
+    return g_lut_switch_on ? 1 : 0;
+}
+
+void a7r4_lut_set_enabled(int on)
+{
+    if (on) {
+        int krc;
+        if (g_lut_switch_on)
+            return;
+        krc = a7r4_kmod_ensure_fl4();
+        a7r3_log_hex("A7R4_LUTMOD_KMOD=", (unsigned long)krc);
+        if (krc > 0) {
+            if (g_lut_installed)
+                a7r4_lut_remove();
+            g_lut_switch_on = 1;
+            a7r4_lut_install();
+        }
+    } else {
+        if (g_lut_installed)
+            a7r4_lut_remove();
+        g_lut_switch_on = 0;
+    }
+    a7r3_log_hex("A7R4_LUTMOD=", (unsigned long)g_lut_switch_on);
 }
 
 int a7r4_lut_is_ready(void)
