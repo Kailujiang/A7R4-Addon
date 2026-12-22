@@ -15,3 +15,4 @@ toolkit/build/*_loader*.so
 
 # 固件（版权归 Sony，不入库；用 probe_camera.py 自行抓取）
 toolkit/firmware/a7r4/lib/
+toolkit/build/addon_fast_push.so
