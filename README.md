@@ -45,7 +45,7 @@ Sony A7R4（ILCE-7RM4，固件 1.20）的扩展菜单 addon：**免 SD 卡、免
 | LUT 高光 | −6 … +6（两档步进） |
 | LUT 阴影 | −6 … +6（两档步进） |
 | LUT 工作模式 | 经典 / 相对 / PP 叠加 / PP 日志 |
-| LUT 内核模块 | 关闭 / 打开（默认关闭，v17）| 切换是否加载 `fl4.ko`：打开后 LUT 立即生效，但相机可能偶发自动重启；关闭即停用 LUT、恢复稳定 |
+| LUT 内核模块 | 关闭 / 打开（默认关闭，v17）| 切换是否加载 `fl4.ko`（v18 已修复崩溃：photo gamma 跳板 cave 从 av-cam 的 .bss 0x640ac000 移到 .text 对齐填充 0x639bf89c）；关闭即停用 LUT、恢复稳定 |
 
 > LUT 实时预览由 addon 内嵌的 `a7r4_fl4.ko` 内核模块实现（构建进 `addon.so`，无需 SD 卡；也支持从 SD 卡 `A7R4EXT\FL4.KO` 回退加载）。
 > 
