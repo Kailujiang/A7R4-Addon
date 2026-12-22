@@ -91,7 +91,7 @@ def verify_firmware():
         (0x63dda724, "38b50c46054650b101f19901", "GRID"),
         (0x63e068cc, "21464ff4c072c7f8240407f51f70", "PGAMMA"),
         (0x63e130f4, "10f6cab8", "GAMMA_SITE"),
-        (0x640ac000, "00" * 12, "GAMMA_CAVE"),
+        (0x639bf89c, "00" * 12, "GAMMA_CAVE"),
     ]
     for va, hexs, name in checks:
         off = va - AVCAM_BASE

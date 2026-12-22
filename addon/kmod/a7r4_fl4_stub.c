@@ -424,7 +424,7 @@ static uint32_t classify_gamma_profile(const uint32_t *segment, const uint32_t *
     return A7R4_GAMMA_PROF_CS_STD;
 }
 
-/* ---- Hook 2: Photo (CAP) Gamma at GAMMA_SITE_VA (0x63e130f4 -> cave 0x640ac000) ---- */
+/* ---- Hook 2: Photo (CAP) Gamma at GAMMA_SITE_VA (0x63e130f4 -> cave 0x639bf89c) ---- */
 void photo_gamma_submit(const uint32_t *ordinates, const uint32_t *segment,
                         void *context, uint32_t arg)
 {

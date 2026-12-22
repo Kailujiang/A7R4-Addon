@@ -10,7 +10,10 @@
 #define GRID_VA         0x63dda724u
 #define PGAMMA_VA       0x63e068ccu
 #define GAMMA_SITE_VA   0x63e130f4u
-#define GAMMA_CAVE_VA   0x640ac000u
+/* 0x640ac000 is inside av-cam's 5 MB .bss (zero-filled data used at runtime);
+ * patching code there corrupted camera data. Use verified 12-byte alignment
+ * padding in .text just before the function at 0x639bf8a8 instead. */
+#define GAMMA_CAVE_VA   0x639bf89cu
 /* Inner gamma_apply target used by stub_coord/photo trampoline lives at 0x63c2328c */
 
 #define NR_WRITE        4u
@@ -372,7 +375,7 @@ static const unsigned char pgamma_orig[14] = {
     0x21, 0x46, 0x4f, 0xf4, 0xc0, 0x72, 0xc7, 0xf8, 0x24, 0x04, 0x07, 0xf5, 0x1f, 0x70
 };
 static const uint32_t gamma_site_orig  = 0xb8caf610u; /* 10 f6 ca b8 = b.w 0x63c2328c */
-static const uint32_t gamma_site_patch = 0xbf84f298u; /* 98 f2 84 bf = b.w 0x640ac000 */
+static const uint32_t gamma_site_patch = 0xb3d2f7acu; /* ac f7 d2 b3 = b.w 0x639bf89c */
 
 static unsigned char coord_patch[12];
 static unsigned char grid_patch[12];
