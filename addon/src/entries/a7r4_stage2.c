@@ -210,6 +210,10 @@ static int opt_val_int(const char *tok, unsigned len)
     return v;
 }
 
+/* v16: LUT 内核模块 fl4.ko 与 LUT 引擎默认不加载（实测它会导致相机偶发自动重启）；
+ * 想试用 LUT 可在 /tmp_bt/a7r4_opts 里写 lut=1 重新开启。 */
+static int a7r4_lut_enable = 0;
+
 /* 读 /tmp_bt/a7r4_opts（空格/换行分隔的 key=val），缺省时保持保守默认值 */
 static void load_opts(int *out_mode, int *out_preview, int *out_refresh,
                      int *out_sel, int *out_vol)
@@ -262,6 +266,8 @@ static void load_opts(int *out_mode, int *out_preview, int *out_refresh,
             *out_sel = opt_val_int(buf + start, (unsigned)len);
         else if (opt_match(buf + start, (unsigned)len, "vol"))
             *out_vol = opt_val_int(buf + start, (unsigned)len);
+        else if (opt_match(buf + start, (unsigned)len, "lut"))
+            a7r4_lut_enable = opt_val_int(buf + start, (unsigned)len);
     }
 }
 
@@ -426,13 +432,23 @@ static void *a7r4_worker(void *arg)
                 a7r3_log_str("A7R4_SFX_PREVIEW_SENT\n");
             }
             /* LUT: load card kernel module a7r4_fl4.ko then the user-space LUT engine */
-            krc = a7r4_kmod_ensure_fl4();
-            a7r3_log_hex("A7R4_KMOD_RC=", (unsigned long)krc);
-            lrc = a7r4_lut_install();
-            a7r3_log_hex("A7R4_LUT_RC=", (unsigned long)lrc);
-            a7r3_log_hex("A7R4_LUT_READY=",
-                         ((unsigned long)(a7r4_lut_is_ready() ? 1 : 0) << 16) |
-                         ((unsigned long)a7r4_lut_count() & 0xffffUL));
+#ifdef A7R4_DIAG_NO_LUT
+            (void)krc; (void)lrc;
+            a7r3_log_str("A7R4_DIAG_NO_LUT=1\n");
+#else
+            if (a7r4_lut_enable) {
+                krc = a7r4_kmod_ensure_fl4();
+                a7r3_log_hex("A7R4_KMOD_RC=", (unsigned long)krc);
+                lrc = a7r4_lut_install();
+                a7r3_log_hex("A7R4_LUT_RC=", (unsigned long)lrc);
+                a7r3_log_hex("A7R4_LUT_READY=",
+                             ((unsigned long)(a7r4_lut_is_ready() ? 1 : 0) << 16) |
+                             ((unsigned long)a7r4_lut_count() & 0xffffUL));
+            } else {
+                (void)krc; (void)lrc;
+                a7r3_log_str("A7R4_LUT_SKIP=1\n");
+            }
+#endif
         }
 
         {
@@ -468,10 +484,12 @@ static void *a7r4_worker(void *arg)
             a7r3_log_hex("A7R4_LOOP_ENTER=", (unsigned long)a7r3_now_ms());
         }
         a7r3_nanosleep_ms(15u);
+#ifndef A7R4_DIAG_NO_TICK
         a7r3_gesture_tick();
         a7r3_menu_touch_tick();
         a7r3_pb_focus_tick(0);
         a7r4_fbr_tick();
+#endif
         now = a7r3_now_ms();
 
         if ((unsigned)(now - last_chk_ms) >= 500u) {
