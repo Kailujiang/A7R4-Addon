@@ -91,7 +91,7 @@ addon/                    addon C 源码（stage1 / stage2）
   src/ core/ modules/ entries/
   tools/ build_addon.py 等（zig cc 交叉编译）
   kmod/                  a7r4_fl4 内核模块源码
-docs/                    逆向笔记与开发进度
+docs/                    逆向笔记、开发进度与 AI 部署指南
 ```
 
 ## 快速开始（macOS）
@@ -129,6 +129,11 @@ cd A7R4终端注入
 > brew install libusb
 > pip3 install pyusb pycryptodome
 > ```
+
+## 用 AI 部署（Windows / macOS）
+
+把 [`docs/AI部署提示词.md`](docs/AI部署提示词.md) 里对应系统的一整段文字复制给另一台电脑上的 AI 助手即可代劳部署；
+完整步骤、报错对照见 [`docs/AI部署-Windows与Mac.md`](docs/AI部署-Windows与Mac.md)。
 
 ## 从源码构建 addon
 
